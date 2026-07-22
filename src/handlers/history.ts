@@ -1,15 +1,46 @@
 import { Composer } from "grammy";
+import type { Ctx } from "../bot.js";
+import {
+  registerMainMenuItem,
+  inlineButton,
+  inlineKeyboard,
+} from "../toolkit/index.js";
 
-// SCAFFOLD — generated from the bot blueprint BEFORE the agent runs.
-// Keep a LIVE registration (.command / .callbackQuery / …) so this feature is
-// never an empty stub. Replace the reply body with real logic + copy; if you
-// change the user-facing text, update tests/specs to match EXACTLY.
-// Do NOT rewrite src/bot.ts — buildBot() already auto-loads this module.
+registerMainMenuItem({ label: "📋 History", data: "history:show", order: 30 });
 
-const composer = new Composer();
+const composer = new Composer<Ctx>();
+
+async function showHistory(ctx: Ctx) {
+  const videos = ctx.session.videos ?? [];
+
+  if (videos.length === 0) {
+    await ctx.reply("No videos yet — tap 🎬 New Video to create your first one.", {
+      reply_markup: inlineKeyboard([
+        [inlineButton("⬅️ Back to menu", "menu:main")],
+      ]),
+    });
+    return;
+  }
+
+  const recent = videos.slice(-10).reverse();
+  const lines = recent.map(
+    (v, i) => `${i + 1}. ${v.captionText.slice(0, 40)}${v.captionText.length > 40 ? "…" : ""}`,
+  );
+
+  await ctx.reply(`Your recent videos:\n\n${lines.join("\n")}`, {
+    reply_markup: inlineKeyboard([
+      [inlineButton("⬅️ Back to menu", "menu:main")],
+    ]),
+  });
+}
 
 composer.command("history", async (ctx) => {
-  await ctx.reply("Show last 10 generated videos with re-run/download options");
+  await showHistory(ctx);
+});
+
+composer.callbackQuery("history:show", async (ctx) => {
+  await ctx.answerCallbackQuery();
+  await showHistory(ctx);
 });
 
 export default composer;

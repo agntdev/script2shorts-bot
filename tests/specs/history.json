@@ -1,19 +1,23 @@
 [
   {
-    "name": "/history",
+    "name": "History: empty state via command",
     "steps": [
       {
+        "send": { "text": "/history" },
         "expect": [
-          {
-            "method": "sendMessage",
-            "payload": {
-              "text": "Show last 10 generated videos with re-run/download options"
-            }
-          }
-        ],
-        "send": {
-          "text": "/history"
-        }
+          { "method": "sendMessage", "payload": { "text": "No videos yet — tap 🎬 New Video to create your first one." } }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "History: empty state via button",
+    "steps": [
+      {
+        "send": { "callback": "history:show" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "No videos yet — tap 🎬 New Video to create your first one." } }
+        ]
       }
     ]
   }
