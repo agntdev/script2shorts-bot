@@ -1,19 +1,93 @@
 [
   {
-    "name": "New Video",
+    "name": "New Video flow: full path from start to generate",
     "steps": [
       {
+        "send": { "callback": "video:new" },
         "expect": [
-          {
-            "method": "sendMessage",
-            "payload": {
-              "text": "Initiate video creation workflow with script input and options"
-            }
-          }
-        ],
-        "send": {
-          "callback": "video:new"
-        }
+          { "method": "sendMessage", "payload": { "text": "What's the script for your video?\n\nSend your text — I'll fit it into a 15–60 second video. Longer scripts get auto-trimmed to fit." } }
+        ]
+      },
+      {
+        "send": { "text": "Check out this amazing product that changes everything about how you work" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Pick a template for your video:" } }
+        ]
+      },
+      {
+        "send": { "callback": "video:tmpl:1" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Ready to generate:\n\n📝 Script: Check out this amazing product that changes everything about how you work\n🎬 Template: Talking Head\n⏱ Length: ~30s" } }
+        ]
+      },
+      {
+        "send": { "callback": "video:confirm:yes" },
+        "expect": [
+          { "method": "editMessageText", "payload": { "text": "✅ Video generated!\n\n🎬 Template: Talking Head\n📝 Caption: Check out this amazing product that changes everything about how you work\n#️⃣ Hashtags: #shorts #video #content" } }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "New Video: script too short shows error",
+    "steps": [
+      {
+        "send": { "callback": "video:new" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "What's the script for your video?\n\nSend your text — I'll fit it into a 15–60 second video. Longer scripts get auto-trimmed to fit." } }
+        ]
+      },
+      {
+        "send": { "text": "Hi" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Script too short — at least 10 characters please. Try again or cancel." } }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "New Video: cancel during script input",
+    "steps": [
+      {
+        "send": { "callback": "video:new" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "What's the script for your video?\n\nSend your text — I'll fit it into a 15–60 second video. Longer scripts get auto-trimmed to fit." } }
+        ]
+      },
+      {
+        "send": { "callback": "video:cancel" },
+        "expect": [
+          { "method": "editMessageText", "payload": { "text": "Cancelled. Tap a button on the menu to start something new." } }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "New Video: change template goes back to selection",
+    "steps": [
+      {
+        "send": { "callback": "video:new" },
+        "expect": [
+          { "method": "sendMessage" }
+        ]
+      },
+      {
+        "send": { "text": "A script about productivity tips for remote workers" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Pick a template for your video:" } }
+        ]
+      },
+      {
+        "send": { "callback": "video:tmpl:2" },
+        "expect": [
+          { "method": "sendMessage", "payload": { "text": "Ready to generate:\n\n📝 Script: A script about productivity tips for remote workers\n🎬 Template: Product Showcase\n⏱ Length: ~30s" } }
+        ]
+      },
+      {
+        "send": { "callback": "video:tmpl:back" },
+        "expect": [
+          { "method": "editMessageText", "payload": { "text": "Pick a template for your video:" } }
+        ]
       }
     ]
   }
